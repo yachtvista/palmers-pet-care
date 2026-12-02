@@ -1,0 +1,20 @@
+.seasonal-brand { position: relative; }
+.seasonal-brand small { translate: 0 var(--seasonal-subtitle-offset, 0px); }
+.seasonal-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+.seasonal-image,.seasonal-lights { position: absolute; display: block; }
+.seasonal-image { background-size: 100% 100%; background-repeat: no-repeat; }
+.seasonal-tip { transform-origin: 86% 15%; animation: seasonal-swing 3s ease-in-out infinite; }
+.seasonal-lights svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.seasonal-light { animation: seasonal-twinkle 3s linear infinite; }
+.seasonal-light-even { animation-delay: -1.5s; }
+.seasonal-motion { position: absolute; z-index: 21; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid #d9cfc0; background: #fff9ec; color: #1b3354; line-height: 1; font: 700 11px system-ui; cursor: pointer; }
+.seasonal-motion[hidden] { display: none; }
+.seasonal-motion:focus-visible { outline: 2px solid #1b3354; outline-offset: 2px; }
+@keyframes seasonal-swing { 0%,100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+@keyframes seasonal-twinkle { 0%, 40%, 100% { opacity: 1; } 50%, 90% { opacity: 0; } }
+.seasonal-paused .seasonal-tip,.seasonal-paused .seasonal-light { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-tip,.seasonal-light { animation: none; }
+  .seasonal-light { opacity: .65; }
+  .seasonal-motion { display: none; }
+}
