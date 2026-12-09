@@ -119,20 +119,27 @@
       const anchor = brand.getBoundingClientRect();
       const mark = logo.getBoundingClientRect();
       const word = title.getBoundingClientRect();
-      const header = brand.closest('header')?.getBoundingClientRect();
+      // Everything is placed relative to the brand link (the overlay's position: relative parent).
+      // The ceiling is the top of the bar the brand sits in: <header> on the public pages, the
+      // portal sidebar (.pp-side) on account pages. Both rects move together when the page scrolls,
+      // so their difference never depends on scroll position. (It used to fall back to the viewport
+      // top when there was no <header>, which pushed the hat down by the scroll distance on every
+      // mobile resize — over the booking calendar.)
+      const bar = (brand.closest('header, .pp-side') || brand.parentElement).getBoundingClientRect();
+      const ceiling = bar.top - anchor.top;
       const left = mark.left - anchor.left, top = mark.top - anchor.top;
       const w = mark.width;
       const font = parseFloat(getComputedStyle(title).fontSize);
       crown.forEach((snow, i) => {
         const x = [-.34, -.18, 0, .18, .34][i];
         const y = .50 - Math.sqrt(.25 - x*x);
-        place(snow, left + w * (.5 + x - .125), Math.max((header?.top ?? 0) - anchor.top, top + w * y - .035*w), .25*w, .11*w);
+        place(snow, left + w * (.5 + x - .125), Math.max(ceiling, top + w * y - .035*w), .25*w, .11*w);
         snow.style.transform = 'rotate(' + x*125 + 'deg)';
       });
       const hatW = Math.min(font * 1.95, w*.77);
       const hatX = word.left - anchor.left - font*.22;
       const hatHeight = hatW*.74;
-      const hatY = Math.max((header?.top ?? 0) - anchor.top + 1, word.top - anchor.top - hatHeight*.84);
+      const hatY = Math.max(ceiling + 1, word.top - anchor.top - hatHeight*.84);
       if (hat) place(hat, hatX, hatY, hatW, hatHeight);
       if (tip) place(tip, hatX - hatW*.29, hatY + hatHeight*.35, hatW*.45, hatHeight*.83);
       if (holly) {
