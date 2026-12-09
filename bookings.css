@@ -118,3 +118,11 @@
 @media(max-width:480px){.booker-add-buttons{grid-template-columns:1fr}}
 /* A product the price list no longer offers: shown in place of a £0.00 price (activity-booker.js). */
 .line-price.is-retired{color:#b42318;font-weight:700}
+/* Why a button is greyed, inside the button (activity-booker.js whyHtml). Desktop has the hover
+   title; touch screens and narrow widths have no hover, so the reason is shown inline there. */
+.add-btn{flex-wrap:wrap}
+.add-btn .add-why,.line-btn .add-why{display:none}
+@media (hover:none),(max-width:600px){
+  .add-btn .add-why,.line-btn .add-why{display:block;flex-basis:100%;margin:2px 0 0;font-size:12px;font-weight:600;line-height:1.35;color:#8a5a1f;text-align:left}
+  .add-btn:disabled .add-why{color:#8a5a1f}
+}
