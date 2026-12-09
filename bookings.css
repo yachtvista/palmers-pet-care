@@ -116,3 +116,9 @@
 .mode-options input:checked+span{background:#e8f1e9;border-color:#37745a;color:#23563e}
 .mode-options input:focus-visible+span{outline:3px solid #8d7daa;outline-offset:3px}
 @media(max-width:480px){.booker-add-buttons{grid-template-columns:1fr}}
+/* Status labels never break inside a word ("Approve / d"): the booking card allows
+   overflow-wrap:anywhere for long pet names, so the label opts out of it. A line may break only
+   between words ("Awaiting / approval"), and on narrow screens the text is a little smaller so
+   the longest single word ("Cancelled") fits a calendar cell at 360px. */
+.booking-state{white-space:normal;overflow-wrap:normal;word-break:keep-all;hyphens:none}
+@media(max-width:600px){.calendar-event .booking-state,.half-item .booking-state{font-size:10px;letter-spacing:-.01em}}
