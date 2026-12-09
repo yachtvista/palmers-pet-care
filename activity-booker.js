@@ -33,11 +33,22 @@ window.ActivityBooker = (root, opts) => {
   const fromWheel = window.BookingWheel($('[data-from]'), { label: 'Start time', onChange: () => render() });
 
   const service = id => opts.services().find(s => s.id === id);
+  // A product the price list no longer offers (e.g. the home visits retired on 9 Nov 2026). It
+  // has no price and cannot be saved, so its row says so instead of showing £0.00.
+  const retired = id => !service(id);
+  const RETIRED_TEXT = 'No longer offered — remove';
   // Mirrors the API's extra-pet rule (the API is the price authority; this is the estimate).
+  // null = no price (retired product, or the pets need a quote).
   function priceOf(id) {
-    const s = service(id), ps = st.pets; if (!s) return 0;
+    const s = service(id), ps = st.pets; if (!s) return null;
     return window.PPCPrices.catalogPrice(s,ps.map(p=>p.species));
   }
+  // A reason key or sentence → the words shown. 'gap' does not grey anything for the admin.
+  const label = r => S.REASONS[r] || r;
+  const greys = r => !(admin && r === 'gap');
+  // The reason, inside the greyed button itself: hover tooltips don't exist on a phone, so on
+  // touch / narrow screens it is shown inline under the button text (CSS: .add-why).
+  const whyHtml = r => r && greys(r) ? `<small class="add-why">${esc(label(r))}</small>` : '';
   const lengthOf = products => products.reduce((n, id) => n + S.PRODUCT_MIN[id], 0);
   const startHHMM = () => st.overnight ? S.OVERNIGHT_START : (fromWheel.value == null ? null : S.toHHMM(fromWheel.value));
   const others = () => opts.others(st.date, st.excludeId);
@@ -62,11 +73,14 @@ window.ActivityBooker = (root, opts) => {
     return out;
   }
   const dogsOnly = () => st.pets.length > 0 && st.pets.every(p => p.species === 'Dog');
-  // Would the chain with `products` be bookable? → null or a reason key.
+  // Would the chain with `products` be bookable? → null, a reason key (S.REASONS) or a sentence.
+  // A shape error is returned as the rule's own sentence (the same one the server sends), e.g.
+  // 'Book packages and pop-ins separately from other activities.' — it used to be reported as
+  // 'Outside booking hours' whatever the rule was.
   function chainReason(products) {
     const start = startHHMM(); if (!start || !products.length) return null;
     const shape = S.planError(st.date, start, products);
-    if (shape) return 'hours';
+    if (shape) return shape;
     const c = S.chain(st.date, start, products);
     return blockReason(c.startAt, c.endAt);
   }
@@ -80,43 +94,48 @@ window.ActivityBooker = (root, opts) => {
     // Daytime start: grey every start the current chain can't use.
     if (daytime) {
       const ctx = { others: others(), closed: opts.isClosed(st.date), nowAt: nowAt() };
-      let starts = S.startOptions(st.date, 30, ctx).map(o=>{if(!st.products.length)return o;const error=S.planError(st.date,o.label,st.products);const c=S.chain(st.date,o.label,st.products);return {...o,reason:error?'hours':blockReason(c.startAt,c.endAt)};});
+      let starts = S.startOptions(st.date, 30, ctx).map(o=>{if(!st.products.length)return o;const error=S.planError(st.date,o.label,st.products);const c=S.chain(st.date,o.label,st.products);return {...o,reason:error||blockReason(c.startAt,c.endAt)};});
       if (st.half) starts = starts.filter(o => st.half === 'am' ? o.min < 720 : o.min >= 720);
       const keep = fromWheel.value;
-      fromWheel.set(starts.map(o => ({ value: o.min, label: o.label, disabled: !!o.reason && !(admin && o.reason === 'gap'), gap: o.reason === 'gap', title: o.reason ? S.REASONS[o.reason] : '' })), keep);
+      fromWheel.set(starts.map(o => ({ value: o.min, label: o.label, disabled: !!o.reason && !(admin && o.reason === 'gap'), gap: o.reason === 'gap', title: o.reason ? label(o.reason) : '' })), keep);
       st.starts = starts;
     } else renderNight();
     const start = startHHMM(), c = start && st.products.length ? S.chain(st.date, start, st.products) : null;
     // Lines with their times, price and extend/shorten/remove controls.
     $('[data-list]').innerHTML = lines().map((ln, li) => {
       const segs = ln.idx.map(i => c?.segments[i]).filter(Boolean), mins = ln.idx.reduce((n, i) => n + S.PRODUCT_MIN[st.products[i]], 0);
-      const price = ln.idx.reduce((n, i) => n + priceOf(st.products[i]), 0);
+      const price = ln.idx.reduce((n, i) => n + (priceOf(st.products[i]) || 0), 0);
+      const gone = ln.idx.some(i => retired(st.products[i]));
+      const priceHtml = gone ? `<span class="line-price is-retired">${RETIRED_TEXT}</span>` : `<span class="line-price">${money(price)}</span>`;
       const when = segs.length ? `${S.timeOf(segs[0].startAt)}–${S.timeOf(segs[segs.length - 1].endAt)}${S.dateOf(segs[segs.length - 1].endAt) !== st.date ? ` ${shortDay(S.dateOf(segs[segs.length - 1].endAt))}` : ''}` : '';
       const parts = ln.idx.map(i => S.durationLabel(S.PRODUCT_MIN[st.products[i]])).join(' + ');
       if (ln.kind === 'overnight') return `<li class="booker-line is-night"><div class="line-head"><strong>${KIND_NAME.overnight}</strong> · 12 hr · ${esc(when)}<span class="line-price">${money(price)}</span></div><p class="line-note">Includes an evening walk, a morning walk, feeding and fresh water, comfort, companionship and morning updates. Daytime care is available as a separate package.</p></li>`;
       const ext = (ln.kind==='walk'?[['30', ln.kind + '30'], ['60', ln.kind + '60']]:[]).map(([m, id]) => {
         const next = st.products.slice(); next.splice(ln.idx[ln.idx.length - 1] + 1, 0, id);
         const why = addReason(next, id);
-        return `<button type="button" class="pp-secondary line-btn" data-extend="${li}" data-id="${id}" ${why && !(admin && why === 'gap') ? 'disabled' : ''} title="${why ? esc(S.REASONS[why] || why) : `Extend by ${m === '60' ? '1 hr' : '30 min'}`}">+${m === '60' ? '1 hr' : '30 min'}</button>`;
+        return `<button type="button" class="pp-secondary line-btn" data-extend="${li}" data-id="${id}" ${why && !(admin && why === 'gap') ? 'disabled' : ''} title="${why ? esc(label(why)) : `Extend by ${m === '60' ? '1 hr' : '30 min'}`}">+${m === '60' ? '1 hr' : '30 min'}${whyHtml(why)}</button>`;
       }).join('');
-      return `<li class="booker-line"><div class="line-head"><strong>${KIND_NAME[ln.kind]||service(st.products[ln.idx[0]])?.name||'Pet care'}</strong> · ${S.durationLabel(mins)} <small>(${parts})</small> · ${esc(when)}<span class="line-price">${money(price)}</span></div>
-        <div class="line-actions"><span class="line-label">Extend</span>${ext}${ln.idx.length > 1 ? `<button type="button" class="pp-textlink" data-shorten="${li}">Undo last extension</button>` : ''}<button type="button" class="pp-textlink line-remove" data-remove="${li}">Remove</button></div></li>`;
+      return `<li class="booker-line${gone ? ' is-retired' : ''}"><div class="line-head"><strong>${KIND_NAME[ln.kind]||service(st.products[ln.idx[0]])?.name||'Pet care'}</strong> · ${S.durationLabel(mins)} <small>(${parts})</small> · ${esc(when)}${priceHtml}</div>
+        <div class="line-actions">${ext ? `<span class="line-label">Extend</span>${ext}` : ''}${ln.idx.length > 1 ? `<button type="button" class="pp-textlink" data-shorten="${li}">Undo last extension</button>` : ''}<button type="button" class="pp-textlink line-remove" data-remove="${li}">Remove</button></div></li>`;
     }).join('') || '<li class="booker-empty">No activities yet — add one below.</li>';
     // Add buttons.
     $('[data-add-label]').textContent = st.overnight ? 'Fill the extra time with' : (st.products.length ? 'Add another activity' : 'Add an activity');
     $('[data-add]').innerHTML = ADDABLE.map(([id, name, dur]) => {
       const why = addReason(st.products.concat(id), id);
-      return `<button type="button" class="add-btn${why === 'gap' && admin ? ' is-gap' : ''}" data-add-id="${id}" ${why && !(admin && why === 'gap') ? 'disabled' : ''} title="${why ? esc(S.REASONS[why] || why) : ''}"><span>${name}</span><small>${dur}</small></button>`;
+      return `<button type="button" class="add-btn${why === 'gap' && admin ? ' is-gap' : ''}" data-add-id="${id}" ${why && !(admin && why === 'gap') ? 'disabled' : ''} title="${why ? esc(label(why)) : ''}"><span>${name}</span><small>${dur}</small>${whyHtml(why)}</button>`;
     }).join('');
     $('[data-add-wrap]').hidden = st.overnight && fillLeft() <= 0;
     // Reason, summary, cost.
-    const greyed = [...new Set([...(st.starts || []).filter(o => o.reason).map(o => S.REASONS[o.reason]), ...ADDABLE.map(([id]) => addReason(st.products.concat(id), id)).filter(r => r && S.REASONS[r]).map(r => S.REASONS[r])])];
+    // The legend lists EVERY reason greying something right now: start times and activities,
+    // including the species/quote and dog-only reasons (they used to be dropped from it).
+    const greyed = [...new Set([...(st.starts || []).filter(o => o.reason && greys(o.reason)).map(o => label(o.reason)), ...ADDABLE.map(([id]) => addReason(st.products.concat(id), id)).filter(r => r && greys(r)).map(label)])];
     $('[data-reason]').textContent = daytime && fromWheel.value == null ? (opts.isClosed(st.date) ? 'Day unavailable' : 'No start times left on this day.') : greyed.length ? `Greyed: ${greyed.join(' · ')}` : '';
     $('[data-summary]').textContent = c ? (st.overnight
       ? `Arrive ${shortDay(st.date)} 20:00 · leave ${shortDay(S.dateOf(c.endAt))} ${S.timeOf(c.endAt)} · ${S.durationLabel(c.endAt - c.startAt)}`
       : `${S.timeOf(c.startAt)}–${S.timeOf(c.endAt)} · ${S.durationLabel(c.endAt - c.startAt)}`) : '';
-    const quoted=st.products.some(id=>priceOf(id)===null);const total = st.products.reduce((n, id) => n + (priceOf(id)||0), 0);
-    $('[data-cost]').innerHTML = st.products.length ? `<strong>Estimated total ${quoted?'Request a quote':st.pets.length ? money(total) : '—'}</strong>${st.pets.length ? '' : '<p>Choose your pets to see the price.</p>'}` : '';
+    const gone=st.products.some(retired),quoted=!gone&&st.products.some(id=>priceOf(id)===null);const total = st.products.reduce((n, id) => n + (priceOf(id)||0), 0);
+    $('[data-cost]').innerHTML = st.products.length ? (gone ? `<strong>Estimated total —</strong><p>Remove the activity that is no longer offered, then add one from the list.</p>`
+      : `<strong>Estimated total ${quoted?'Request a quote':st.pets.length ? money(total) : '—'}</strong>${st.pets.length ? '' : '<p>Choose your pets to see the price.</p>'}`) : '';
     opts.onChange?.(api);
   }
   // Why adding product `id` (giving `products`) is not possible, or null.
@@ -190,6 +209,7 @@ window.ActivityBooker = (root, opts) => {
     },
     problem() {
       if (!st.products.length) return 'Add at least one activity.';
+      if (st.products.some(retired)) return 'Remove the activity that is no longer offered, then add one from the list.';
       for(const id of st.products){const reason=window.PPCPrices.quoteReason(service(id),st.pets.map(p=>p.species));if(reason)return reason;}
       if (startHHMM() == null) return 'Choose a start time.';
       if (st.overnight && fillLeft() > 0) return `Fill the extra ${S.durationLabel(fillLeft())} with walks or visits, or choose an earlier end time.`;
