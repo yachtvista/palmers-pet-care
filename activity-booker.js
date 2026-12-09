@@ -33,9 +33,14 @@ window.ActivityBooker = (root, opts) => {
   const fromWheel = window.BookingWheel($('[data-from]'), { label: 'Start time', onChange: () => render() });
 
   const service = id => opts.services().find(s => s.id === id);
+  // A product the price list no longer offers (e.g. the home visits retired on 9 Nov 2026). It
+  // has no price and cannot be saved, so its row says so instead of showing £0.00.
+  const retired = id => !service(id);
+  const RETIRED_TEXT = 'No longer offered — remove';
   // Mirrors the API's extra-pet rule (the API is the price authority; this is the estimate).
+  // null = no price (retired product, or the pets need a quote).
   function priceOf(id) {
-    const s = service(id), ps = st.pets; if (!s) return 0;
+    const s = service(id), ps = st.pets; if (!s) return null;
     return window.PPCPrices.catalogPrice(s,ps.map(p=>p.species));
   }
   const lengthOf = products => products.reduce((n, id) => n + S.PRODUCT_MIN[id], 0);
@@ -90,7 +95,9 @@ window.ActivityBooker = (root, opts) => {
     // Lines with their times, price and extend/shorten/remove controls.
     $('[data-list]').innerHTML = lines().map((ln, li) => {
       const segs = ln.idx.map(i => c?.segments[i]).filter(Boolean), mins = ln.idx.reduce((n, i) => n + S.PRODUCT_MIN[st.products[i]], 0);
-      const price = ln.idx.reduce((n, i) => n + priceOf(st.products[i]), 0);
+      const price = ln.idx.reduce((n, i) => n + (priceOf(st.products[i]) || 0), 0);
+      const gone = ln.idx.some(i => retired(st.products[i]));
+      const priceHtml = gone ? `<span class="line-price is-retired">${RETIRED_TEXT}</span>` : `<span class="line-price">${money(price)}</span>`;
       const when = segs.length ? `${S.timeOf(segs[0].startAt)}–${S.timeOf(segs[segs.length - 1].endAt)}${S.dateOf(segs[segs.length - 1].endAt) !== st.date ? ` ${shortDay(S.dateOf(segs[segs.length - 1].endAt))}` : ''}` : '';
       const parts = ln.idx.map(i => S.durationLabel(S.PRODUCT_MIN[st.products[i]])).join(' + ');
       if (ln.kind === 'overnight') return `<li class="booker-line is-night"><div class="line-head"><strong>${KIND_NAME.overnight}</strong> · 12 hr · ${esc(when)}<span class="line-price">${money(price)}</span></div><p class="line-note">Includes an evening walk, a morning walk, feeding and fresh water, comfort, companionship and morning updates. Daytime care is available as a separate package.</p></li>`;
@@ -99,8 +106,8 @@ window.ActivityBooker = (root, opts) => {
         const why = addReason(next, id);
         return `<button type="button" class="pp-secondary line-btn" data-extend="${li}" data-id="${id}" ${why && !(admin && why === 'gap') ? 'disabled' : ''} title="${why ? esc(S.REASONS[why] || why) : `Extend by ${m === '60' ? '1 hr' : '30 min'}`}">+${m === '60' ? '1 hr' : '30 min'}</button>`;
       }).join('');
-      return `<li class="booker-line"><div class="line-head"><strong>${KIND_NAME[ln.kind]||service(st.products[ln.idx[0]])?.name||'Pet care'}</strong> · ${S.durationLabel(mins)} <small>(${parts})</small> · ${esc(when)}<span class="line-price">${money(price)}</span></div>
-        <div class="line-actions"><span class="line-label">Extend</span>${ext}${ln.idx.length > 1 ? `<button type="button" class="pp-textlink" data-shorten="${li}">Undo last extension</button>` : ''}<button type="button" class="pp-textlink line-remove" data-remove="${li}">Remove</button></div></li>`;
+      return `<li class="booker-line${gone ? ' is-retired' : ''}"><div class="line-head"><strong>${KIND_NAME[ln.kind]||service(st.products[ln.idx[0]])?.name||'Pet care'}</strong> · ${S.durationLabel(mins)} <small>(${parts})</small> · ${esc(when)}${priceHtml}</div>
+        <div class="line-actions">${ext ? `<span class="line-label">Extend</span>${ext}` : ''}${ln.idx.length > 1 ? `<button type="button" class="pp-textlink" data-shorten="${li}">Undo last extension</button>` : ''}<button type="button" class="pp-textlink line-remove" data-remove="${li}">Remove</button></div></li>`;
     }).join('') || '<li class="booker-empty">No activities yet — add one below.</li>';
     // Add buttons.
     $('[data-add-label]').textContent = st.overnight ? 'Fill the extra time with' : (st.products.length ? 'Add another activity' : 'Add an activity');
@@ -115,8 +122,9 @@ window.ActivityBooker = (root, opts) => {
     $('[data-summary]').textContent = c ? (st.overnight
       ? `Arrive ${shortDay(st.date)} 20:00 · leave ${shortDay(S.dateOf(c.endAt))} ${S.timeOf(c.endAt)} · ${S.durationLabel(c.endAt - c.startAt)}`
       : `${S.timeOf(c.startAt)}–${S.timeOf(c.endAt)} · ${S.durationLabel(c.endAt - c.startAt)}`) : '';
-    const quoted=st.products.some(id=>priceOf(id)===null);const total = st.products.reduce((n, id) => n + (priceOf(id)||0), 0);
-    $('[data-cost]').innerHTML = st.products.length ? `<strong>Estimated total ${quoted?'Request a quote':st.pets.length ? money(total) : '—'}</strong>${st.pets.length ? '' : '<p>Choose your pets to see the price.</p>'}` : '';
+    const gone=st.products.some(retired),quoted=!gone&&st.products.some(id=>priceOf(id)===null);const total = st.products.reduce((n, id) => n + (priceOf(id)||0), 0);
+    $('[data-cost]').innerHTML = st.products.length ? (gone ? `<strong>Estimated total —</strong><p>Remove the activity that is no longer offered, then add one from the list.</p>`
+      : `<strong>Estimated total ${quoted?'Request a quote':st.pets.length ? money(total) : '—'}</strong>${st.pets.length ? '' : '<p>Choose your pets to see the price.</p>'}`) : '';
     opts.onChange?.(api);
   }
   // Why adding product `id` (giving `products`) is not possible, or null.
@@ -190,6 +198,7 @@ window.ActivityBooker = (root, opts) => {
     },
     problem() {
       if (!st.products.length) return 'Add at least one activity.';
+      if (st.products.some(retired)) return 'Remove the activity that is no longer offered, then add one from the list.';
       for(const id of st.products){const reason=window.PPCPrices.quoteReason(service(id),st.pets.map(p=>p.species));if(reason)return reason;}
       if (startHHMM() == null) return 'Choose a start time.';
       if (st.overnight && fillLeft() > 0) return `Fill the extra ${S.durationLabel(fillLeft())} with walks or visits, or choose an earlier end time.`;

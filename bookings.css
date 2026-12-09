@@ -116,3 +116,5 @@
 .mode-options input:checked+span{background:#e8f1e9;border-color:#37745a;color:#23563e}
 .mode-options input:focus-visible+span{outline:3px solid #8d7daa;outline-offset:3px}
 @media(max-width:480px){.booker-add-buttons{grid-template-columns:1fr}}
+/* A product the price list no longer offers: shown in place of a £0.00 price (activity-booker.js). */
+.line-price.is-retired{color:#b42318;font-weight:700}
