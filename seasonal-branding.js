@@ -108,10 +108,17 @@
     const tip = layers.hat && layers.bobble ? image('tip', overlay, 'seasonal-tip') : null;
     const holly = layers.holly ? image('holly', overlay) : null;
     const lights = layers.lights ? makeLights(overlay) : null;
+    // The pause button can't go inside the brand link (a button inside a link is invalid), so it
+    // lives in the bar the brand sits in and is positioned against that bar. It used to be appended
+    // to <body> at page coordinates, so whenever the logo moved without changing size (the account
+    // menu opening on a phone, admin links appearing after sign-in) it was left floating behind.
+    const barNode = brand.closest('header, .pp-side') || brand.parentElement;
+    const positioned = getComputedStyle(barNode).position !== 'static';
+    if (!positioned) barNode.classList.add('seasonal-bar');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'seasonal-motion';
-    document.body.append(button);
+    barNode.append(button);
     motionButtons.add(button);
     button.onclick = () => { write(motionKey, read(motionKey) === 'paused' ? 'playing' : 'paused'); updateMotion(); };
 
@@ -125,7 +132,7 @@
       // so their difference never depends on scroll position. (It used to fall back to the viewport
       // top when there was no <header>, which pushed the hat down by the scroll distance on every
       // mobile resize — over the booking calendar.)
-      const bar = (brand.closest('header, .pp-side') || brand.parentElement).getBoundingClientRect();
+      const bar = barNode.getBoundingClientRect();
       const ceiling = bar.top - anchor.top;
       const left = mark.left - anchor.left, top = mark.top - anchor.top;
       const w = mark.width;
@@ -156,14 +163,14 @@
         }
         place(lights, word.left-anchor.left, y-anchor.top, word.width, height);
       }
-      button.style.left = Math.max(0, mark.right + scrollX - 20) + 'px';
-      button.style.top = mark.bottom + scrollY - 21 + 'px';
+      button.style.left = Math.max(0, mark.right - bar.left - barNode.clientLeft - 20) + 'px';
+      button.style.top = mark.bottom - bar.top - barNode.clientTop - 21 + 'px';
     }
     const observer = new ResizeObserver(layout);
-    [brand, logo, title].forEach(node => observer.observe(node));
+    [barNode, brand, logo, title].forEach(node => observer.observe(node));
     document.fonts?.ready.then(layout);
     layout();
-    return {layout, remove() { observer.disconnect(); subtitle?.style.removeProperty('--seasonal-subtitle-offset'); overlay.remove(); button.remove(); motionButtons.delete(button); brand.classList.remove('seasonal-brand'); }};
+    return {layout, remove() { observer.disconnect(); subtitle?.style.removeProperty('--seasonal-subtitle-offset'); overlay.remove(); button.remove(); motionButtons.delete(button); if (!positioned) barNode.classList.remove('seasonal-bar'); brand.classList.remove('seasonal-brand'); }};
   }
 
   function update() {
