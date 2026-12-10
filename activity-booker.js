@@ -56,6 +56,8 @@ window.ActivityBooker = (root, opts) => {
   const whyHtml = r => r && greys(r) ? `<small class="add-why">${esc(label(r))}</small>` : r && quoteOnly(r) && !greys(r) ? `<small class="add-quote">${QUOTE_NOTE}</small>` : '';
   // Products in the chain that have no list price for these pets.
   const quotedIds = () => st.pets.length ? st.products.filter(id => !retired(id) && quoteOnly(window.PPCPrices.quoteReason(service(id), st.pets.map(p => p.species)))) : [];
+  // The admin may quote it only if at least one chosen pet is a species the service is for.
+  const mismatch = id => window.PPCPrices.speciesMismatch?.(service(id), st.pets.map(p => p.species)) || null;
   const quotePence = () => { const v = String(st.quote ?? '').trim(), n = Math.round(Number(v) * 100); return /^\d+(\.\d{1,2})?$/.test(v) && n > 0 ? n : null; };
   const lengthOf = products => products.reduce((n, id) => n + S.PRODUCT_MIN[id], 0);
   const startHHMM = () => st.overnight ? S.OVERNIGHT_START : (fromWheel.value == null ? null : S.toHHMM(fromWheel.value));
@@ -154,7 +156,7 @@ window.ActivityBooker = (root, opts) => {
     if(!service(id))return 'Choose a service from the updated price list';
     // For the admin a quote reason doesn't stop here: every other rule is still checked first.
     let quote = null;
-    if(st.pets.length){const reason=window.PPCPrices.quoteReason(service(id),st.pets.map(p=>p.species));if(reason){if(!(adminQuote()&&quoteOnly(reason)))return reason;quote=reason;}}
+    if(st.pets.length){const reason=window.PPCPrices.quoteReason(service(id),st.pets.map(p=>p.species));if(reason){if(!(adminQuote()&&quoteOnly(reason)))return reason;if(mismatch(id))return mismatch(id);quote=reason;}}
     if (S.KIND[id] === 'walk' && st.pets.length && !dogsOnly()) return 'Dog walks are for dogs only';
     if (st.overnight) { if (lengthOf(products) - S.OVERNIGHT_MIN > (st.until ?? 0)) return 'More than the extra time you chose'; return quote; }
     const start = startHHMM(); if (start == null) return 'Choose a start time first';
@@ -227,7 +229,7 @@ window.ActivityBooker = (root, opts) => {
     problem() {
       if (!st.products.length) return 'Add at least one activity.';
       if (st.products.some(retired)) return 'Remove the activity that is no longer offered, then add one from the list.';
-      for(const id of st.products){const reason=window.PPCPrices.quoteReason(service(id),st.pets.map(p=>p.species));if(reason&&!(adminQuote()&&quoteOnly(reason)))return reason;}
+      for(const id of st.products){const reason=window.PPCPrices.quoteReason(service(id),st.pets.map(p=>p.species));if(reason&&!(adminQuote()&&quoteOnly(reason)))return reason;if(reason&&mismatch(id))return service(id).name+': '+mismatch(id);}
       if (startHHMM() == null) return 'Choose a start time.';
       if (st.overnight && fillLeft() > 0) return `Fill the extra ${S.durationLabel(fillLeft())} with walks or visits, or choose an earlier end time.`;
       if (st.overnight && fillLeft() < 0) return 'The activities run past the end time you chose.';
