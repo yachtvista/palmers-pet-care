@@ -17,10 +17,13 @@ function quoteReason(service,species) {
  if(service.maxPets&&species.length>service.maxPets)return 'Please request a quote for additional pets.';
  return null;
 }
+// The two reasons above that only mean "the price list has no price for these pets". On a NEW
+// booking the admin may still add such an activity by typing a quoted price (never a guess).
+const QUOTE_REASONS=['This pet combination needs a quote.','Please request a quote for additional pets.'];
 function catalogPrice(service,species){
  if(quoteReason(service,species))return null;
  if(service.id==='sitting')return service.rate+species.slice().sort((a,b)=>(b==='Dog')-(a==='Dog')).slice(1).reduce((n,s)=>n+(s==='Dog'?800:400),0);
  return service.rate+(service.extra||0)*Math.max(0,species.length-1);
 }
 const PRODUCTS=CATALOG.filter(s=>s.id!=='walkweek').concat(Array.from({length:18},(_,i)=>({...CATALOG.find(s=>s.id==='daycare'),id:'daycare_'+((i+1)*30),minutes:(i+1)*30})));
-return {CATALOG,PRODUCTS,quoteReason,catalogPrice};})();
+return {CATALOG,PRODUCTS,quoteReason,catalogPrice,QUOTE_REASONS};})();
