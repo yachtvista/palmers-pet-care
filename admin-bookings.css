@@ -246,3 +246,10 @@
   .add-btn .add-why,.line-btn .add-why{display:block;flex-basis:100%;margin:2px 0 0;font-size:12px;font-weight:600;line-height:1.35;color:#8a5a1f;text-align:left}
   .add-btn:disabled .add-why{color:#8a5a1f}
 }
+
+/* Admin quote override: quote-only activity can be added; the price is typed by hand. */
+.booker .add-btn.is-quote{border-style:dashed;border-color:#8d6a1f}
+.booker .add-quote{display:block;flex-basis:100%;font-size:11px;font-weight:700;color:#7a5a12}
+.booker .line-price.is-quote{color:#7a5a12;font-weight:700}
+.booker .quote-price{display:grid;gap:6px}
+.booker .quote-price input{font:inherit;font-size:18px;padding:8px 10px;border:1.5px solid #8d6a1f;border-radius:8px;max-width:12rem}
