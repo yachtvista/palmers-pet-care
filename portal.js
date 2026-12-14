@@ -122,8 +122,11 @@
       try {
         const r = await api('/login', { method: 'POST', body: { email: login.email.value, password: login.password.value, turnstile: token } });
         // Coming from the homepage booking flow (login.html?next=book.html): carry on with the saved slot.
-        const next = new URLSearchParams(location.search).get('next');
-        location.href = r.isAdmin ? 'admin.html' : next === 'book.html' ? 'book.html' : 'account.html';
+        // Pet Diary links (emails, bookmarks) return to the diary after signing in. Only these exact shapes are accepted.
+        const next = new URLSearchParams(location.search).get('next') || '';
+        const diaryNext = /^pet-diary\.html(\?pet=[A-Za-z0-9_-]{1,80})?$/.test(next) ? next : null;
+        const staffNext = /^admin-diary\.html(#[A-Za-z0-9=?&_-]{0,200})?$/.test(next) ? next : null;
+        location.href = r.isAdmin ? (staffNext || diaryNext || 'admin.html') : next === 'book.html' ? 'book.html' : diaryNext || 'account.html';
       } catch (err) { status(login, err.message, 'error'); btn.disabled = false; if (window.turnstile) try { window.turnstile.reset(); } catch (x) { /* no widget */ } }
     });
   }
@@ -192,7 +195,7 @@
     window.addEventListener('resize', () => { if (window.innerWidth > 760) setOpen(false); });
   })();
 
-  async function signOut() { try { await api('/logout', { method: 'POST' }); } catch (e) { /* already out */ } location.href = 'login.html'; }
+  async function signOut() { try { await api('/logout', { method: 'POST' }); } catch (e) { /* already out */ } try { if (window.indexedDB) indexedDB.deleteDatabase('ppc-diary'); } catch (e) { /* ignore */ } location.href = 'login.html'; }
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-signout]'); if (b) { e.preventDefault(); signOut(); } });
 
   const petCard = (p, editable) => `
@@ -252,9 +255,11 @@
       const possessive = (n) => n + (/s$/i.test(n) ? '’' : '’s');
       const petPhotos = (id) => photosByPet.get(id) || [];
       const heroPhoto = (p) => p.profilePhotoUrl ? { url: p.profilePhotoUrl, caption: '' } : (petPhotos(p.id)[0] || null);
-      async function loadPhotos(petId) {
-        try { const r = await api('/pets/' + encodeURIComponent(petId) + '/photos'); photosByPet.set(petId, (r.photos || []).slice().sort((a, b) => b.createdAt - a.createdAt)); }
-        catch (e) { photosByPet.set(petId, []); }
+      // One Pet Diary card per pet (latest photo + time). The full diary is its own page: pet-diary.html?pet=…
+      let diarySummary = null;
+      async function loadDiarySummary() {
+        try { diarySummary = (await api('/me/diary-summary')).pets; } catch (e) { diarySummary = []; }
+        for (const s of diarySummary) photosByPet.set(s.pet.id, s.latestPhoto ? [{ id: s.latestPhoto.id, url: s.latestPhoto.thumbUrl, caption: '', createdAt: s.latestAt }] : []);
       }
 
       // --- selection + URL ---
@@ -292,7 +297,7 @@
 
       // Saved independently of contact details; failed requests retain entered choices.
       const preferences = $('[data-preferences-form]', account);
-      const preferenceKeys = ['diaryPhotos', 'onlinePhotos', 'birthdayCards', 'birthdayEmails'];
+      const preferenceKeys = ['diaryPhotos', 'diaryEmails', 'onlinePhotos', 'birthdayCards', 'birthdayEmails'];
       for (const key of preferenceKeys) preferences.elements[key].checked = d.owner[key] === true;
       preferences.addEventListener('submit', async (e) => {
         e.preventDefault(); const button = preferences.querySelector('[type=submit]'); if (button.disabled) return;
@@ -352,14 +357,20 @@
           <figcaption><time datetime="${new Date(ph.createdAt).toISOString()}">${ukStamp(ph.createdAt)}</time>${ph.caption ? `<strong>${esc(ph.caption)}</strong>` : ''}</figcaption>
         </figure>`;
       function renderDiary() {
-        const card = $('[data-diary-card]', account); const body = $('[data-diary-body]', account); const title = $('[data-diary-title]', account);
-        const sel = d.pets.find((x) => x.id === state.selected);
-        if (!sel) { card.hidden = true; return; }
-        card.hidden = false; title.textContent = possessive(sel.name) + ' photo diary';
-        const all = petPhotos(sel.id); const shown = state.showAll ? all : all.slice(0, PAGE);
-        body.innerHTML = all.length
-          ? `<div class="pp-diary-grid">${shown.map((ph) => photoCard(ph, sel.name)).join('')}</div>${all.length > PAGE && !state.showAll ? `<div class="pp-diary-more"><button type="button" class="pp-secondary" data-show-more>Show more (${all.length - PAGE} more)</button></div>` : ''}`
-          : '<p class="pp-diary-empty">No photos yet — they’ll appear here during visits.</p>';
+        const host = $('[data-diary-cards]', account); if (!host) return;
+        if (!d.pets.length) { host.innerHTML = '<p class="pp-diary-note">Add a pet to start their Pet Diary.</p>'; return; }
+        if (!diarySummary) return;
+        const R = window.PetDiaryRender, byPet = new Map(diarySummary.map((x) => [x.pet.id, x]));
+        host.innerHTML = d.pets.map((p) => {
+          const s = byPet.get(p.id) || {}, name = esc(p.name), href = 'pet-diary.html?pet=' + encodeURIComponent(p.id);
+          const latest = s.latestAt ? `Latest update ${esc(ukStamp(s.latestAt))}` : 'No updates yet — photos appear here during care visits.';
+          const counts = s.entries ? `${s.entries} ${s.entries === 1 ? 'update' : 'updates'} · ${s.photos} ${s.photos === 1 ? 'photo' : 'photos'}` : '';
+          return `<article class="pd-access-card">
+            <div class="pd-access-media">${s.latestPhoto ? `<img src="${imgUrl(s.latestPhoto.thumbUrl)}" alt="Latest diary photo of ${name}" loading="lazy">` : `<span class="pd-access-art">${R ? R.I.paw : ''}</span>`}
+              <span class="pd-access-avatar">${p.profilePhotoUrl ? `<img src="${imgUrl(p.profilePhotoUrl)}" alt="">` : initial(p.name)}</span></div>
+            <div class="pd-access-body"><h3>${esc(possessive(p.name))} Pet Diary</h3><p>${latest}</p>${counts ? `<p>${counts}</p>` : ''}
+              <a class="pd-btn" href="${href}" aria-label="View ${esc(possessive(p.name))} Pet Diary">View Pet Diary</a></div></article>`;
+        }).join('');
       }
 
       // --- modals ---
@@ -535,7 +546,7 @@
       const wanted = petFromUrl(); const initialPet = d.pets.find((x) => x.id === wanted) || d.pets[0] || null;
       state.selected = initialPet ? initialPet.id : null;
       select(state.selected, { push: false }); // also writes ?pet= into the URL so a refresh keeps the selection
-      await Promise.all(d.pets.map((p) => loadPhotos(p.id)));
+      await loadDiarySummary();
       renderPets(); renderDiary();
     })();
   }
@@ -563,8 +574,8 @@
           ${p.notes ? `<p class="pp-notes">${esc(p.notes)}</p>` : ''}
           ${careRows(p)}
           <div class="pp-tools">
-            <label class="pp-btn ghost pp-upload">Add photos<input type="file" accept="image/*" multiple data-upload="${esc(p.id)}" hidden></label>
-            <button type="button" class="pp-btn ghost" data-diary-for="${esc(p.id)}">Diary entry</button>
+            <a class="pp-btn" href="admin-diary.html#new?pet=${encodeURIComponent(p.id)}">Add diary entry</a>
+            <a class="pp-btn ghost" href="pet-diary.html?pet=${encodeURIComponent(p.id)}">View diary as customer</a>
             <span class="pp-status" data-status="${esc(p.id)}"></span>
           </div>
           <form class="pp-diary-form" data-diary-form="${esc(p.id)}" hidden>

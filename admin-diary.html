@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f6f2ea">
+  <title>Pet Diary | Palmer’s Pet Care admin</title>
+  <link rel="icon" href="images/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="pet-diary.css?v=20261214">
+  <link rel="stylesheet" href="admin-diary.css?v=20261214">
+</head>
+<body class="pd-page ad-page">
+  <header class="ad-top">
+    <div class="ad-top-in">
+      <a class="pd-brand" href="admin.html" aria-label="Palmer’s Pet Care admin"><img src="images/logo.png" alt="" width="40" height="40"></a>
+      <h1><span data-icon="paw"></span>Pet Diary</h1>
+      <details class="ad-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Admin">
+          <a href="admin-diary.html#today">Pet Diary</a>
+          <a href="admin.html">All customers</a>
+          <a href="admin-calendar.html">Manage bookings</a>
+          <a href="admin-emails.html">Send emails</a>
+          <a href="account.html">Your account</a>
+          <button type="button" data-signout>Sign out</button>
+        </nav>
+      </details>
+    </div>
+    <nav class="ad-tabs" aria-label="Pet Diary sections">
+      <a href="#today" data-tab="today">Today<span class="ad-long">’s pets</span></a>
+      <a href="#new" data-tab="new">New<span class="ad-long"> entry</span></a>
+      <a href="#drafts" data-tab="drafts">Drafts <span class="ad-count" data-draft-count hidden></span></a>
+      <a href="#published" data-tab="published">Published</a>
+    </nav>
+  </header>
+
+  <main class="ad-main">
+    <div data-local-banner hidden></div>
+    <section data-screen="today" hidden aria-labelledby="today-h">
+      <h2 class="ad-h2" id="today-h">Today’s pets</h2>
+      <div data-today><p class="ad-muted">Loading today’s care…</p></div>
+    </section>
+
+    <section data-screen="new" hidden aria-labelledby="composer-h">
+      <h2 class="pd-sr" id="composer-h" data-composer-heading>New diary entry</h2>
+      <form class="ad-form" data-composer novalidate>
+        <section class="ad-sec" aria-labelledby="sec-pet"><h2 id="sec-pet">Pet</h2><div data-pet-slot></div></section>
+
+        <section class="ad-sec" aria-labelledby="sec-photos">
+          <h2 id="sec-photos">Photos</h2>
+          <div class="ad-pickers">
+            <label class="ad-pick"><span data-icon="camera"></span>Take photo<input type="file" accept="image/*" capture="environment" data-take aria-label="Take photo"></label>
+            <label class="ad-pick alt"><span data-icon="image"></span>Photo library<input type="file" accept="image/*" multiple data-library aria-label="Choose photos from library"></label>
+          </div>
+          <p class="ad-progress" data-photo-progress role="status" aria-live="polite"></p>
+          <div class="ad-photos" data-photos></div>
+          <p class="ad-muted" data-photo-help>The first photo is the cover. Use the arrows to change the order.</p>
+        </section>
+
+        <section class="ad-sec" aria-labelledby="sec-words">
+          <h2 id="sec-words">Words <span class="ad-muted" style="text-transform:none;letter-spacing:0;font-weight:600">(optional)</span></h2>
+          <div class="ad-field"><label for="ad-title">Title</label><input class="ad-input" id="ad-title" name="title" maxlength="80" autocomplete="off" enterkeyhint="next" placeholder="A lovely afternoon walk"></div>
+          <div class="ad-field" style="margin-top:.8rem"><label for="ad-text">Message <span class="hint">· tap the microphone on your keyboard to dictate</span></label><textarea class="ad-textarea" id="ad-text" name="text" maxlength="2000" placeholder="Tell their family what your pet has been up to…"></textarea></div>
+          <div class="ad-chips" role="group" aria-label="Quick phrases — tap to add to the message" data-chips></div>
+        </section>
+
+        <section class="ad-sec" aria-labelledby="sec-when">
+          <h2 id="sec-when">When it happened <span class="ad-muted" style="text-transform:none;letter-spacing:0;font-weight:600">· UK time</span></h2>
+          <div class="ad-row">
+            <div class="ad-field"><label for="ad-date">Date</label><input class="ad-input" type="date" id="ad-date" name="date" required></div>
+            <div class="ad-field"><label for="ad-time">Time</label><input class="ad-input" type="time" id="ad-time" name="time" required></div>
+          </div>
+          <p class="ad-muted" data-when-hint style="margin:.5rem 0 0"></p>
+          <p class="ad-err" data-when-err role="alert"></p>
+        </section>
+
+        <section class="ad-sec" aria-labelledby="sec-notify">
+          <h2 id="sec-notify">Tell the owner</h2>
+          <label class="ad-check"><input type="checkbox" name="notify" data-notify><span><strong>Email the owner when this is published</strong><span>They get one short email with a link to sign in and see the update. Several photos still send just one email. Owners who turned diary emails off are not emailed.</span></span></label>
+        </section>
+
+        <div class="ad-danger-zone" data-danger hidden></div>
+
+        <div class="ad-bar" data-bar>
+          <button type="button" class="ad-btn quiet" data-preview>Preview</button>
+          <button type="button" class="ad-btn ghost" data-save-draft>Save draft</button>
+          <button type="submit" class="ad-btn primary" data-publish>Publish</button>
+        </div>
+      </form>
+    </section>
+
+    <section data-screen="drafts" hidden aria-labelledby="drafts-h">
+      <h2 class="ad-h2" id="drafts-h">Saved drafts</h2>
+      <div data-drafts><p class="ad-muted">Loading drafts…</p></div>
+    </section>
+
+    <section data-screen="published" hidden aria-labelledby="pub-h">
+      <h2 class="ad-h2" id="pub-h">Diary entries</h2>
+      <form class="ad-filters" data-filters>
+        <div class="ad-field"><label for="f-pet">Pet</label><select class="ad-select" id="f-pet" name="petId"><option value="">All pets</option></select></div>
+        <div class="ad-field"><label for="f-owner">Customer</label><select class="ad-select" id="f-owner" name="ownerId"><option value="">All customers</option></select></div>
+        <div class="ad-field"><label for="f-from">From</label><input class="ad-input" type="date" id="f-from" name="from"></div>
+        <div class="ad-field"><label for="f-to">To</label><input class="ad-input" type="date" id="f-to" name="to"></div>
+        <div class="ad-field"><label for="f-status">Status</label><select class="ad-select" id="f-status" name="status"><option value="published">Published</option><option value="draft">Drafts</option><option value="">Both</option></select></div>
+      </form>
+      <div data-published><p class="ad-muted">Loading…</p></div>
+    </section>
+  </main>
+
+  <dialog class="ad-dialog" data-dlg="pets" aria-labelledby="dlg-pets-h">
+    <div class="ad-dialog-in">
+      <div class="ad-dialog-head"><h2 id="dlg-pets-h" data-pets-title>Choose a pet</h2><button type="button" class="ad-x" data-close aria-label="Close"><span data-icon="close"></span></button></div>
+      <input class="ad-input ad-search" type="search" placeholder="Search pet or owner" aria-label="Search pet or owner" data-pet-search>
+      <div class="ad-petlist" data-pet-list></div>
+    </div>
+  </dialog>
+  <dialog class="ad-dialog" data-dlg="photo" aria-labelledby="dlg-photo-h">
+    <div class="ad-dialog-in">
+      <div class="ad-dialog-head"><h2 id="dlg-photo-h" data-photo-title>Photo</h2><button type="button" class="ad-x" data-close aria-label="Close"><span data-icon="close"></span></button></div>
+      <img class="ad-bigphoto" data-photo-big alt="">
+      <div class="ad-actions" data-photo-actions></div>
+    </div>
+  </dialog>
+  <dialog class="ad-dialog wide" data-dlg="preview" aria-labelledby="dlg-prev-h">
+    <div class="ad-dialog-in">
+      <div class="ad-dialog-head"><h2 id="dlg-prev-h">Preview</h2><button type="button" class="ad-x" data-close aria-label="Back to editing"><span data-icon="close"></span></button></div>
+      <p class="ad-preview-who" data-preview-who></p>
+      <div data-preview-body></div>
+      <div class="ad-actions"><button type="button" class="ad-btn quiet grow" data-close>Back to editing</button><button type="button" class="ad-btn grow" data-preview-publish>Publish</button></div>
+    </div>
+  </dialog>
+  <dialog class="ad-dialog" data-dlg="progress" aria-labelledby="dlg-prog-h">
+    <div class="ad-dialog-in">
+      <div class="ad-dialog-head"><h2 id="dlg-prog-h" data-progress-title>Publishing</h2></div>
+      <ol class="ad-steps" data-steps></ol>
+      <div data-progress-result role="status" aria-live="polite"></div>
+      <div class="ad-actions" data-progress-actions></div>
+    </div>
+  </dialog>
+  <dialog class="ad-dialog" data-dlg="confirm" aria-labelledby="dlg-conf-h">
+    <div class="ad-dialog-in">
+      <div class="ad-dialog-head"><h2 id="dlg-conf-h" data-confirm-title>Are you sure?</h2></div>
+      <p data-confirm-text></p>
+      <div class="ad-actions"><button type="button" class="ad-btn quiet grow" data-confirm-no>Cancel</button><button type="button" class="ad-btn danger grow" data-confirm-yes>Remove</button></div>
+    </div>
+  </dialog>
+
+  <script src="pet-diary-render.js?v=20261214"></script>
+  <script src="admin-diary.js?v=20261214"></script>
+</body>
+</html>

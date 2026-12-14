@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>Pet Diary | Palmer’s Pet Care</title>
+  <link rel="icon" href="images/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="pet-diary.css?v=20261214">
+</head>
+<body class="pd-page">
+  <a class="pd-sr" href="#updates">Skip to the latest updates</a>
+  <header class="pd-wrap">
+    <section class="pd-hero" aria-labelledby="pd-heading">
+      <div class="pd-hero-photo" data-hero-photo hidden></div>
+      <div class="pd-hero-art" data-hero-art aria-hidden="true">
+        <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice"><defs><pattern id="pdp" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><g fill="currentColor"><ellipse cx="20" cy="30" rx="6" ry="7.5"/><ellipse cx="32" cy="18" rx="6" ry="8"/><ellipse cx="46" cy="18" rx="6" ry="8"/><ellipse cx="58" cy="30" rx="6" ry="7.5"/><path d="M39 33c8 0 18 12 18 19.5 0 5.6-4.8 8-9.2 8-4 0-6.2-2.3-8.8-2.3s-5.4 2.3-9.2 2.3c-4.2 0-8.6-2.4-8.6-8 0-7.5 10-19.5 17.8-19.5Z"/></g></pattern></defs><rect width="800" height="360" fill="url(#pdp)"/></svg>
+      </div>
+      <div class="pd-hero-top">
+        <a class="pd-brand" href="index.html"><img src="images/logo.png" alt="" width="58" height="58"><span><strong>Palmer’s Pet Care</strong><small>Selsey</small></span></a>
+        <a class="pd-back" href="account.html" data-back><span data-icon="back"></span><span>Back to <span class="long">my </span>account</span></a>
+      </div>
+      <div class="pd-hero-body">
+        <div class="pd-title-row"><span class="pd-paw-big" data-icon="paw"></span><h1 id="pd-heading"><span data-pet-title>My Pet Diary</span><span class="pd-heart-swirl" data-icon="swirl"></span></h1></div>
+        <p class="pd-intro">A personal photo diary of your pet’s adventures, routine and happy moments during their care.</p>
+      </div>
+      <div class="pd-polaroids" data-polaroids aria-hidden="true"></div>
+    </section>
+    <ul class="pd-reassure" aria-label="About your Pet Diary">
+      <li><span data-icon="lock"></span>Private &amp; password protected</li>
+      <li><span data-icon="image"></span>Photo updates from their care</li>
+      <li><span data-icon="heart"></span>See how they’re doing while you’re away</li>
+    </ul>
+  </header>
+
+  <main class="pd-wrap">
+    <section class="pd-panel" id="updates" aria-labelledby="updates-heading">
+      <div class="pd-panel-head">
+        <h2 id="updates-heading"><span data-icon="calendar"></span>Their latest updates</h2>
+        <p class="pd-note">Most recent first · UK time</p>
+        <div class="pd-views" role="group" aria-label="Choose how to view the diary">
+          <button type="button" data-view="gallery" aria-pressed="true" aria-label="Gallery view"><span data-icon="grid"></span><span class="pd-view-label">Gallery</span></button>
+          <button type="button" data-view="timeline" aria-pressed="false" aria-label="Timeline view"><span data-icon="list"></span><span class="pd-view-label">Timeline</span></button>
+        </div>
+      </div>
+      <div data-feed aria-live="polite" aria-busy="true"><p class="pd-status">Loading the diary…</p></div>
+      <div class="pd-loadmore" data-more hidden><button type="button" class="pd-btn ghost" data-load-more>Show earlier updates</button></div>
+      <p class="pd-status" data-end hidden>That’s every update so far.</p>
+    </section>
+  </main>
+
+  <dialog class="pd-viewer" data-viewer aria-label="Photo viewer">
+    <div class="pd-v-top">
+      <p class="pd-v-count" data-v-count aria-live="polite"></p>
+      <div class="pd-v-actions">
+        <a class="pd-v-btn" data-v-save href="#" aria-label="Save photo"><span data-icon="save"></span></a>
+        <button type="button" class="pd-v-btn" data-v-close aria-label="Close photo viewer"><span data-icon="close"></span></button>
+      </div>
+    </div>
+    <div class="pd-v-stage" data-v-stage>
+      <button type="button" class="pd-v-btn pd-v-nav pd-v-prev" data-v-prev aria-label="Previous photo"><span data-icon="prev"></span></button>
+      <img data-v-img alt="">
+      <button type="button" class="pd-v-btn pd-v-nav pd-v-next" data-v-next aria-label="Next photo"><span data-icon="next"></span></button>
+    </div>
+    <div class="pd-v-cap"><strong data-v-title></strong><p data-v-text></p><time data-v-time></time></div>
+  </dialog>
+
+  <script src="pet-diary-render.js?v=20261214"></script>
+  <script src="pet-diary.js?v=20261214"></script>
+</body>
+</html>

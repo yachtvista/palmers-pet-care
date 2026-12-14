@@ -6,7 +6,7 @@
   <link rel="icon" href="images/logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=prices-20261109">
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="portal.css?v=pet-photo-2">
+  <link rel="stylesheet" href="portal.css?v=pet-photo-2"><link rel="stylesheet" href="pet-diary.css?v=20261214">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <link rel="stylesheet" href="seasonal-branding.css">
   <script src="seasonal-branding.js" defer></script>
@@ -18,7 +18,7 @@
       <nav aria-label="Account">
         <p class="pp-eyebrow">Your account</p>
         <a href="account.html" aria-current="page">Your pet</a>
-        <a href="admin.html" data-admin-link hidden>All customers &amp; booking management</a><span data-admin-reports hidden><a href="admin-emails.html">Send emails</a><a href="admin-traffic.html">Traffic</a><a href="admin-monetization.html">Booking revenue</a><a href="emergency-contacts.html">Emergency Contacts</a><a href="admin-audit-logs.html">Audit logs</a></span>
+        <a href="admin.html" data-admin-link hidden>All customers &amp; booking management</a><span data-admin-reports hidden><a href="admin-diary.html">Pet Diary</a><a href="admin-emails.html">Send emails</a><a href="admin-traffic.html">Traffic</a><a href="admin-monetization.html">Booking revenue</a><a href="emergency-contacts.html">Emergency Contacts</a><a href="admin-audit-logs.html">Audit logs</a></span>
         <a href="bookings.html">Booking calendar</a>
         <a href="prices.html">Prices</a>
         <a href="contact.html">Contact us</a>
@@ -71,6 +71,7 @@
           <form data-preferences-form>
             <fieldset><legend>Photos of your pets</legend>
               <label class="pp-preference"><input name="diaryPhotos" type="checkbox" aria-describedby="diary-permission-help"><span><strong>Allow photos for my private pet diary</strong><span id="diary-permission-help">I permit my carer to take pictures of my pets during their time together for my pet diary. The diary gives me exclusive customer access to those pictures, creating memories and offering peace of mind while my pets are in their carer’s care. Only I and the Palmers Pet Care team can access it; it isn’t a public gallery.</span></span></label>
+              <label class="pp-preference"><input name="diaryEmails" type="checkbox" aria-describedby="diary-email-help"><span><strong>Email me when there’s a new Pet Diary update</strong><span id="diary-email-help">One short email with a link to your private Pet Diary when Jess publishes a new update. No photos are attached; you sign in to see them.</span></span></label>
               <label class="pp-preference"><input name="onlinePhotos" type="checkbox" aria-describedby="online-permission-help"><span><strong>Allow Palmers Pet Care to use photos of my pets online</strong><span id="online-permission-help">I give permission for photos of my pets to be shared on the Palmers Pet Care website and social media. This is separate from the private pet diary — diary permission alone does not allow online use.</span></span></label>
             </fieldset>
             <fieldset><legend>Celebrate their birthday</legend>
@@ -82,15 +83,15 @@
           </form>
         </section>
 
-        <section class="pp-diary-card" aria-labelledby="diary-heading" data-diary-card>
+        <section class="pp-diary-card pp-diary-access" aria-labelledby="diary-heading" data-diary-access>
           <div class="pp-diary-head">
             <div>
               <p class="pp-kicker">Little moments, while you’re away</p>
-              <h2 id="diary-heading" data-diary-title>Photo diary</h2>
+              <h2 id="diary-heading">Pet Diary</h2>
             </div>
-            <p class="pp-diary-note">Newest first · UK time</p>
+            <p class="pp-diary-note">Private to you · UK time</p>
           </div>
-          <div data-diary-body></div>
+          <div class="pd-access" data-diary-cards><p class="pp-diary-note">Loading…</p></div>
         </section>
       </div>
 
@@ -192,5 +193,6 @@
       </dialog>
     </main>
   </div>
-  <script src="portal.js?v=pet-photo-2"></script>
+  <script src="pet-diary-render.js?v=20261214"></script>
+  <script src="portal.js?v=pet-diary-20261214"></script>
 </body></html>
