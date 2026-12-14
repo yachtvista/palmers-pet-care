@@ -164,6 +164,7 @@ h2.sec { font-family: "Source Serif 4", Georgia, serif; color: var(--navy); font
 .lede { text-align: center; color: var(--muted); max-width: 38rem; margin: .5rem auto 1.6rem; }
 
 .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.services.services-4 { grid-template-columns: repeat(4, 1fr); }
 .service { background: #fff; border: 1px solid var(--line); overflow: hidden; }
 .service img { width: 100%; height: auto; }
 .service .body { padding: 1rem 1.1rem 1.2rem; }
@@ -207,8 +208,10 @@ footer a { color: var(--beige); text-decoration: none; }
   .testimonial-strip { grid-template-columns: auto 1fr; padding-inline: 0; }
   .testimonial-strip cite { grid-column: 2; }
   .prices-panel .prices { grid-template-columns: 1fr; }
+  .services.services-4 { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 520px) {
+  .services.services-4 { grid-template-columns: 1fr; }
   .hero-collage { min-height: 290px; }
   .hero-note { right: 2%; top: 6%; padding: .6rem .8rem; font-size: .78rem; }
   .hero-pill { font-size: .82rem; padding: .55rem .95rem; }
