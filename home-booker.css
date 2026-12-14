@@ -42,6 +42,12 @@ body.hb-page { background: var(--hb-bg); }
 .hb-proof { display: flex; gap: .8rem; align-items: center; margin-top: 1.9rem; font-size: 1.15rem; color: var(--hb-muted); }
 .hb-proof b { color: var(--hb-navy); font-weight: 700; }
 .hb-proof svg { width: 30px; height: 30px; color: var(--hb-teal); flex: none; }
+/* Copy beneath the strapline: text lines up with the strapline text (icon 30px + .8rem gap); the heart sits in the icon column. */
+.hb-family { --hb-icon: 30px; --hb-icon-gap: .8rem; margin-top: clamp(1.1rem, 1.8vw, 1.5rem); padding-left: calc(var(--hb-icon) + var(--hb-icon-gap)); max-width: 42rem; }
+.hb-family h2 { margin: 0; color: var(--hb-teal); font-family: Manrope, "Segoe UI", sans-serif; font-size: clamp(1.3rem, 1rem + .6vw, 1.625rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-align: left; }
+.hb-family p { margin: .55rem 0 0; color: var(--hb-muted); font-size: clamp(1.05rem, 1rem + .15vw, 1.125rem); line-height: 1.5; text-wrap: pretty; }
+.hb-family .hb-family-close { display: flex; align-items: center; gap: var(--hb-icon-gap); margin: 1rem 0 0 calc(-1 * (var(--hb-icon) + var(--hb-icon-gap))); color: var(--hb-teal); font-weight: 700; }
+.hb-family-close svg { width: var(--hb-icon); height: var(--hb-icon); flex: none; }
 
 /* Card */
 .hb-card { background: #fff; border-radius: 22px; box-shadow: var(--hb-shadow); padding: 1.6rem 1.9rem 1rem; color: var(--hb-ink); }
@@ -186,7 +192,7 @@ body.hb-page { background: var(--hb-bg); }
 }
 @media (max-width: 760px) {
   .hb-wrap { width: calc(100% - 2rem); }
-  .hb-collage, .hb-proof { display: none; }
+  .hb-collage, .hb-proof, .hb-family { display: none; }
   .hb-card { padding: 1.3rem 1.1rem 1rem; }
   .hb-steps { gap: .5rem; font-size: .85rem; }
   .hb-steps .s > span:not(.n) { display: none; }
