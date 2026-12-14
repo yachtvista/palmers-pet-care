@@ -16,7 +16,7 @@
 
 /* ---------- hero banner ---------- */
 .pd-hero { position: relative; margin: 1rem auto 0; border-radius: 28px; overflow: hidden; min-height: 330px; background: linear-gradient(120deg, #fbf8f1 0%, #f1efe5 40%, #dcebe7 100%); box-shadow: var(--pd-shadow); isolation: isolate; }
-.pd-hero-photo { position: absolute; inset: 0 0 0 38%; z-index: -2; background-size: cover; background-position: center 35%; }
+.pd-hero-photo { position: absolute; inset: 0 0 0 38%; z-index: -2; background-size: cover; background-position: center 55%; }
 .pd-hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #f8f5ee 0%, rgba(248, 245, 238, .86) 16%, rgba(248, 245, 238, .25) 45%, rgba(248, 245, 238, 0) 70%); }
 .pd-hero-art { position: absolute; inset: 0 0 0 40%; z-index: -2; color: rgba(29, 92, 123, .13); }
 .pd-hero-art svg { width: 100%; height: 100%; }
